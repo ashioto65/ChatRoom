@@ -3,446 +3,604 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lounge Chat — ブラウザチャットルーム</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <title>チャットルーム</title>
   <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --self-bg: #2563eb;
+      --self-text: #ffffff;
+      --peer-bg: #ffffff;
+      --peer-text: #0f172a;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
-    .font-mono {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
     }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
+
+    @media (max-width: 860px) {
+      .app {
+        border-left: none;
+        border-right: none;
+      }
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .room-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .room-meta {
+      min-width: 0;
+    }
+
+    .room-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .room-sub {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      flex-shrink: 0;
+    }
+
+    .status-dot.online { background: var(--ok); }
+    .status-dot.error { background: var(--err); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      border-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      color: var(--err);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    /* Message Feed */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 320px;
+      padding: 24px 16px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 78%;
+    }
+
+    .msg-row.self {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.peer {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      padding: 0 4px;
+    }
+
+    .msg-sender {
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: var(--shadow);
+    }
+
+    .msg-row.self .msg-bubble {
+      background: var(--self-bg);
+      color: var(--self-text);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-row.peer .msg-bubble {
+      background: var(--peer-bg);
+      color: var(--peer-text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .system-notice {
+      align-self: center;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    /* Composer */
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .composer textarea {
+      flex: 1;
+      min-height: 44px;
+      max-height: 140px;
+      resize: none;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--surface-subtle);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .composer textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .send-btn {
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 560px) {
+      .hide-xs { display: none; }
+      .msg-row { max-width: 88%; }
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Toast Container -->
-  <div id="toast-container" aria-live="assertive" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
-
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/20">
-          <i data-lucide="message-square" class="w-4.5 h-4.5 text-white"></i>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white truncate">Lounge Chat</h1>
-            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-800 text-cyan-300 border border-slate-700">Room Chat</span>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="room-icon" aria-hidden="true">C</div>
+        <div class="room-meta">
+          <div id="header-room-title" class="room-title">ルーム: lounge-01</div>
+          <div class="room-sub">
+            <span id="status-dot" class="status-dot"></span>
+            <span id="status-text">接続中...</span>
+            <span>・</span>
+            <span>あなた: <strong id="header-user-name">ゲスト</strong></span>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Connection Badge -->
-        <div id="connection-badge" data-testid="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-          <span id="connection-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="connection-label">LOCAL</span>
+      <div class="header-actions">
+        <button id="refresh-btn" type="button" class="btn" title="新着メッセージを確認">更新</button>
+        <button id="invite-btn" type="button" class="btn hide-xs" title="相手用の招待URLをコピー">招待リンク</button>
+        <button id="settings-btn" type="button" class="btn" aria-label="設定を開く">設定</button>
+      </div>
+    </header>
+
+    <!-- Message Stream -->
+    <main id="message-list" class="messages" role="log" aria-live="polite" aria-label="チャット履歴">
+      <div class="empty-state">まだメッセージはありません。下の入力欄からメッセージを送ってみましょう。</div>
+    </main>
+
+    <!-- Message Composer -->
+    <form id="composer-form" class="composer">
+      <textarea
+        id="message-input"
+        rows="1"
+        aria-label="メッセージを入力"
+        placeholder="メッセージを入力..."
+        autocomplete="off"
+      ></textarea>
+      <button id="send-btn" type="submit" class="btn btn-primary send-btn">送信</button>
+    </form>
+  </div>
+
+  <!-- Settings Modal (Hidden by default so the main chat stays uncluttered) -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">ルーム設定</h2>
+        <button id="close-modal-btn" type="button" class="btn" aria-label="閉じる">閉じる</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field">
+          <label for="input-name">ニックネーム</label>
+          <input id="input-name" type="text" maxlength="32" placeholder="例: 佐藤 / Guest-A" />
         </div>
 
-        <!-- Export Menu Trigger -->
-        <button id="export-json-btn" data-testid="export-json-btn" type="button" title="JSONログを保存" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span>JSON</span>
-        </button>
+        <div class="field">
+          <label for="input-room">ルームID（同じIDを開いた人同士で会話できます）</label>
+          <input id="input-room" type="text" maxlength="48" placeholder="例: room-2026" />
+          <div class="field-hint">英数字・ハイフン・アンダースコア推奨。URLに <code>?room=名前&amp;name=表示名</code> を付けて直接入室できます。</div>
+        </div>
 
-        <button id="export-md-btn" data-testid="export-md-btn" type="button" title="Markdownログを保存" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors">
-          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-          <span>MD</span>
-        </button>
+        <div class="field">
+          <label for="input-invite-url">相手用の招待URL</label>
+          <div class="inline-row">
+            <input id="input-invite-url" type="text" readonly />
+            <button id="copy-invite-modal-btn" type="button" class="btn">コピー</button>
+          </div>
+        </div>
 
-        <!-- Mobile Settings Toggle -->
-        <button id="toggle-sidebar-btn" data-testid="toggle-sidebar-btn" type="button" aria-label="設定パネルを開閉" class="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors">
-          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-          <span>設定</span>
-        </button>
+        <div class="field">
+          <label for="input-relay">中継サーバーURL（標準: https://ntfy.sh）</label>
+          <input id="input-relay" type="url" value="https://ntfy.sh" />
+          <div class="field-hint">別々のPC・クラウドブラウザ間でサーバー不要でリアルタイム同期するためのHTTPS中継先です。</div>
+        </div>
+
+        <div class="field">
+          <label>ログの保存</label>
+          <div class="inline-row">
+            <button id="export-json-btn" type="button" class="btn" style="flex:1;">JSONで保存</button>
+            <button id="export-md-btn" type="button" class="btn" style="flex:1;">Markdownで保存</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="clear-btn" type="button" class="btn btn-danger">画面をクリア</button>
+        <button id="save-settings-btn" type="button" class="btn btn-primary">保存して接続</button>
       </div>
     </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-    <!-- Left/Main Column: Chat Stream & Composer -->
-    <section class="lg:col-span-8 flex flex-col bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden shadow-xl min-h-[70vh] lg:h-[calc(100vh-5.5rem)]">
-
-      <!-- Room Status Bar -->
-      <div id="room-status-bar" data-testid="room-status-bar" class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-slate-400">ROOM:</span>
-          <span id="status-room" data-testid="status-room" class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-semibold">room-01</span>
-          <span class="text-slate-600">|</span>
-          <span class="text-slate-400">YOU:</span>
-          <span id="status-user" data-testid="status-user" class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-semibold">Guest-A</span>
-          <span class="text-slate-600 hidden sm:inline">|</span>
-          <span class="text-slate-400 hidden sm:inline">COUNT:</span>
-          <span id="status-turns" data-testid="status-turns" class="text-slate-200">0 / 20</span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <span id="turn-state-badge" data-testid="turn-state-badge" data-turn-state="READY" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            入力可能
-          </span>
-        </div>
-      </div>
-
-      <!-- Active Participants Bar -->
-      <div class="px-4 py-1.5 bg-slate-950/40 border-b border-slate-800/70 flex items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div class="flex items-center gap-2 min-w-0 overflow-x-auto">
-          <span class="shrink-0 font-mono uppercase tracking-wider text-slate-500">参加者:</span>
-          <div id="participants-list" data-testid="participants-list" class="flex items-center gap-1.5"></div>
-        </div>
-        <div id="last-speaker-display" data-testid="last-speaker-display" class="shrink-0 font-mono text-slate-500">
-          直前: <span class="text-slate-300">なし</span>
-        </div>
-      </div>
-
-      <!-- Message List -->
-      <div id="message-list" role="log" aria-live="polite" aria-label="チャットメッセージ一覧" data-testid="message-list" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth">
-        <!-- Rendered dynamically -->
-      </div>
-
-      <!-- Composer Area -->
-      <form id="composer-form" data-testid="composer-form" class="p-3 sm:p-4 bg-slate-900 border-t border-slate-800 space-y-2.5">
-        <div class="relative">
-          <label for="message-input" class="sr-only">メッセージを入力</label>
-          <textarea
-            id="message-input"
-            data-testid="message-input"
-            aria-label="Message input"
-            rows="2"
-            placeholder="メッセージを入力... (Enterで送信 / Shift+Enterで改行)"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700/90 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 resize-none transition-all"
-          ></textarea>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button
-              id="pass-turn-btn"
-              data-testid="pass-turn-btn"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
-              title="発言を終えて相手に順番を譲る"
-            >
-              <i data-lucide="arrow-right-left" class="w-3.5 h-3.5 text-amber-400"></i>
-              <span>相手に順番を譲る</span>
-            </button>
-
-            <button
-              id="simulate-peer-btn"
-              data-testid="simulate-peer-btn"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition-colors"
-              title="動作確認用のサンプル返信を受信"
-            >
-              <i data-lucide="message-circle-plus" class="w-3.5 h-3.5"></i>
-              <span>テスト返信を受信</span>
-            </button>
-          </div>
-
-          <button
-            id="send-btn"
-            data-testid="send-btn"
-            type="submit"
-            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 transition-colors shadow-sm shadow-cyan-500/20"
-          >
-            <i data-lucide="send" class="w-3.5 h-3.5"></i>
-            <span>送信</span>
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Right Sidebar: Controls, Invite URL & Room State -->
-    <aside id="sidebar-panel" class="hidden lg:flex lg:col-span-4 flex-col gap-4 lg:h-[calc(100vh-5.5rem)] lg:overflow-y-auto pr-0.5">
-
-      <!-- Room & Profile Config Card -->
-      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <i data-lucide="settings-2" class="w-3.5 h-3.5 text-cyan-400"></i>
-            <span>ルーム・プロフィール設定</span>
-          </h2>
-          <button id="clear-btn" data-testid="clear-btn" type="button" class="text-xs text-rose-400 hover:text-rose-300 font-medium transition-colors">
-            履歴クリア
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-          <div>
-            <label for="user-name-input" class="block text-xs text-slate-400 mb-1">表示名 (Display Name)</label>
-            <input
-              id="user-name-input"
-              data-testid="user-name-input"
-              type="text"
-              value="Guest-A"
-              class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-500 outline-none px-3 py-1.5 text-sm font-mono text-slate-100"
-            />
-          </div>
-
-          <div>
-            <label for="room-id-input" class="block text-xs text-slate-400 mb-1">ルームID (Room ID)</label>
-            <input
-              id="room-id-input"
-              data-testid="room-id-input"
-              type="text"
-              value="room-01"
-              class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-500 outline-none px-3 py-1.5 text-sm font-mono text-slate-100"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label for="transport-select" class="block text-xs text-slate-400 mb-1">接続方式</label>
-          <select
-            id="transport-select"
-            data-testid="transport-select"
-            class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-500 outline-none px-3 py-1.5 text-xs text-slate-100"
-          >
-            <option value="local">ローカル同期 (同一ブラウザ・別タブ)</option>
-            <option value="relay">オンライン中継 (別端末・別ブラウザ対応)</option>
-          </select>
-          <p id="transport-hint" class="mt-1 text-[11px] text-slate-500 leading-relaxed">
-            同じブラウザで別タブを開くと即座に同期します。別のPCやブラウザの方と話す場合は「オンライン中継」を選択してください。
-          </p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="turn-policy-select" class="block text-xs text-slate-400 mb-1">会話ルール</label>
-            <select
-              id="turn-policy-select"
-              data-testid="turn-policy-select"
-              class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-500 outline-none px-2.5 py-1.5 text-xs text-slate-100"
-            >
-              <option value="free">自由に入力</option>
-              <option value="strict">交互に発言</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="max-turns-input" class="block text-xs text-slate-400 mb-1">最大メッセージ数</label>
-            <input
-              id="max-turns-input"
-              data-testid="max-turns-input"
-              type="number"
-              min="2"
-              max="200"
-              value="20"
-              class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-500 outline-none px-2.5 py-1.5 text-xs font-mono text-slate-100"
-            />
-          </div>
-        </div>
-
-        <button
-          id="join-btn"
-          data-testid="join-btn"
-          type="button"
-          class="w-full py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-white text-slate-950 transition-colors flex items-center justify-center gap-1.5"
-        >
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>設定を適用 / ルーム接続</span>
-        </button>
-      </div>
-
-      <!-- Invite URL & Guide Card -->
-      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-          <i data-lucide="link-2" class="w-3.5 h-3.5 text-indigo-400"></i>
-          <span>招待URL &amp; 参加案内</span>
-        </h2>
-
-        <div class="space-y-1.5">
-          <div class="text-[11px] text-slate-400">会話相手に共有する招待URL:</div>
-          <div class="flex items-center gap-1.5">
-            <input
-              id="peer-url-preview"
-              data-testid="peer-url-preview"
-              type="text"
-              readonly
-              class="flex-1 rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-1.5 text-[11px] font-mono text-cyan-300 truncate"
-            />
-            <button id="copy-peer-url-btn" data-testid="copy-peer-url-btn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
-              コピー
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] text-slate-400">会話ガイド:</span>
-            <button id="copy-guide-btn" data-testid="copy-guide-btn" type="button" class="text-[11px] text-cyan-400 hover:text-cyan-300 font-medium">
-              コピー
-            </button>
-          </div>
-          <pre id="guide-box" class="rounded-lg bg-slate-950 border border-slate-800 p-2.5 text-[11px] font-mono text-slate-300 whitespace-pre-wrap leading-relaxed max-h-32 overflow-y-auto"></pre>
-        </div>
-
-        <!-- Mobile Export Buttons -->
-        <div class="flex md:hidden items-center gap-2 pt-1">
-          <button id="export-json-mobile-btn" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-            JSON保存
-          </button>
-          <button id="export-md-mobile-btn" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-            Markdown保存
-          </button>
-        </div>
-      </div>
-
-      <!-- Room State Mirror -->
-      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-2">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <i data-lucide="braces" class="w-3.5 h-3.5 text-emerald-400"></i>
-            <span>ルーム状態 (JSON)</span>
-          </h2>
-          <span class="text-[10px] font-mono text-slate-500">window.ChatRoom</span>
-        </div>
-        <pre id="room-state-json" data-testid="room-state-json" class="rounded-lg bg-slate-950 border border-slate-800 p-2.5 text-[11px] font-mono text-emerald-300/90 overflow-x-auto max-h-48 overflow-y-auto leading-relaxed"></pre>
-      </div>
-    </aside>
-  </main>
+  </div>
 
   <script>
     (function () {
       'use strict';
 
-      // --- Safe Storage Helpers ---
-      function safeGetStorage(key) {
-        try {
-          return window.localStorage.getItem(key);
-        } catch (e) {
-          return null;
-        }
+      // --- Storage Helpers ---
+      function safeGet(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return null; }
       }
-      function safeSetStorage(key, value) {
-        try {
-          window.localStorage.setItem(key, value);
-          return true;
-        } catch (e) {
-          return false;
-        }
+      function safeSet(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (e) {}
       }
 
-      // --- Parse URL Query Parameters ---
+      // --- Initial Parameters ---
       const params = new URLSearchParams(window.location.search);
-      const initialRoom = (params.get('room') || 'room-01').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'room-01';
-      const initialUser = (params.get('user') || params.get('name') || 'Guest-A').trim().slice(0, 32) || 'Guest-A';
-      const initialMode = params.get('mode') === 'relay' ? 'relay' : 'local';
-      const initialPolicy = params.get('policy') === 'strict' ? 'strict' : 'free';
-      const initialMaxTurns = Math.min(200, Math.max(2, parseInt(params.get('maxTurns') || '20', 10) || 20));
+      const savedName = safeGet('lounge_user_name');
+      const randomGuest = 'ゲスト' + String(Math.floor(100 + Math.random() * 900));
 
-      // --- Application State ---
+      function sanitizeRoom(raw) {
+        const cleaned = String(raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 48);
+        return cleaned || 'lounge-01';
+      }
+
       const state = {
-        room: initialRoom,
-        user: initialUser,
-        mode: initialMode, // 'local' | 'relay'
-        policy: initialPolicy, // 'free' | 'strict'
-        maxTurns: initialMaxTurns,
+        room: sanitizeRoom(params.get('room') || 'lounge-01'),
+        name: (params.get('name') || params.get('user') || savedName || randomGuest).trim().slice(0, 32) || randomGuest,
+        relayBase: (params.get('relay') || 'https://ntfy.sh').replace(/\/+$/, ''),
         messages: [],
         seenIds: new Set(),
-        participants: new Map(), // userName -> lastSeenMs
-        relayStatus: 'idle', // 'idle' | 'connected' | 'error'
-        lastRelayTimestamp: Math.floor(Date.now() / 1000) - 600,
-        broadcastChannel: null,
+        lastNtfyId: null,
         pollTimer: null,
-        heartbeatTimer: null,
-        simIndex: 0
+        channel: null,
+        isPolling: false,
+        isSending: false
       };
 
-      // --- DOM References ---
+      // --- DOM Elements ---
       const els = {
+        headerRoomTitle: document.getElementById('header-room-title'),
+        headerUserName: document.getElementById('header-user-name'),
+        statusDot: document.getElementById('status-dot'),
+        statusText: document.getElementById('status-text'),
         messageList: document.getElementById('message-list'),
         composerForm: document.getElementById('composer-form'),
         messageInput: document.getElementById('message-input'),
         sendBtn: document.getElementById('send-btn'),
-        passTurnBtn: document.getElementById('pass-turn-btn'),
-        simulatePeerBtn: document.getElementById('simulate-peer-btn'),
-        userNameInput: document.getElementById('user-name-input'),
-        roomIdInput: document.getElementById('room-id-input'),
-        transportSelect: document.getElementById('transport-select'),
-        transportHint: document.getElementById('transport-hint'),
-        turnPolicySelect: document.getElementById('turn-policy-select'),
-        maxTurnsInput: document.getElementById('max-turns-input'),
-        joinBtn: document.getElementById('join-btn'),
-        clearBtn: document.getElementById('clear-btn'),
-        statusRoom: document.getElementById('status-room'),
-        statusUser: document.getElementById('status-user'),
-        statusTurns: document.getElementById('status-turns'),
-        turnStateBadge: document.getElementById('turn-state-badge'),
-        participantsList: document.getElementById('participants-list'),
-        lastSpeakerDisplay: document.getElementById('last-speaker-display'),
-        connectionBadge: document.getElementById('connection-badge'),
-        connectionDot: document.getElementById('connection-dot'),
-        connectionLabel: document.getElementById('connection-label'),
-        peerUrlPreview: document.getElementById('peer-url-preview'),
-        copyPeerUrlBtn: document.getElementById('copy-peer-url-btn'),
-        guideBox: document.getElementById('guide-box'),
-        copyGuideBtn: document.getElementById('copy-guide-btn'),
-        roomStateJson: document.getElementById('room-state-json'),
-        toggleSidebarBtn: document.getElementById('toggle-sidebar-btn'),
-        sidebarPanel: document.getElementById('sidebar-panel'),
+        refreshBtn: document.getElementById('refresh-btn'),
+        inviteBtn: document.getElementById('invite-btn'),
+        settingsBtn: document.getElementById('settings-btn'),
+        settingsModal: document.getElementById('settings-modal'),
+        closeModalBtn: document.getElementById('close-modal-btn'),
+        inputName: document.getElementById('input-name'),
+        inputRoom: document.getElementById('input-room'),
+        inputInviteUrl: document.getElementById('input-invite-url'),
+        copyInviteModalBtn: document.getElementById('copy-invite-modal-btn'),
+        inputRelay: document.getElementById('input-relay'),
         exportJsonBtn: document.getElementById('export-json-btn'),
         exportMdBtn: document.getElementById('export-md-btn'),
-        exportJsonMobileBtn: document.getElementById('export-json-mobile-btn'),
-        exportMdMobileBtn: document.getElementById('export-md-mobile-btn'),
-        toastContainer: document.getElementById('toast-container')
+        clearBtn: document.getElementById('clear-btn'),
+        saveSettingsBtn: document.getElementById('save-settings-btn'),
+        toast: document.getElementById('toast')
       };
 
-      // --- Utilities ---
-      function showToast(message, type) {
-        const toast = document.createElement('div');
-        const colors = {
-          info: 'bg-slate-800 border-slate-700 text-slate-100',
-          success: 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200',
-          warn: 'bg-amber-950/90 border-amber-500/40 text-amber-200',
-          error: 'bg-rose-950/90 border-rose-500/40 text-rose-200'
-        };
-        toast.className = 'pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-lg backdrop-blur-md transition-all ' + (colors[type] || colors.info);
-        toast.textContent = message;
-        els.toastContainer.appendChild(toast);
-        setTimeout(function () {
-          toast.style.opacity = '0';
-          toast.style.transform = 'translateY(-4px)';
-          setTimeout(function () {
-            if (toast.parentNode) toast.parentNode.removeChild(toast);
-          }, 200);
-        }, 2800);
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove('show');
+        }, 2400);
       }
 
-      function copyText(text, successMsg) {
+      function copyText(text, label) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(
-            function () { showToast(successMsg || 'コピーしました', 'success'); },
-            function () { fallbackCopy(text, successMsg); }
+            function () { showToast(label || 'コピーしました'); },
+            function () { fallbackCopy(text, label); }
           );
         } else {
-          fallbackCopy(text, successMsg);
+          fallbackCopy(text, label);
         }
       }
 
-      function fallbackCopy(text, successMsg) {
+      function fallbackCopy(text, label) {
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
@@ -451,9 +609,9 @@
         ta.select();
         try {
           document.execCommand('copy');
-          showToast(successMsg || 'コピーしました', 'success');
+          showToast(label || 'コピーしました');
         } catch (e) {
-          showToast('コピーに失敗しました', 'error');
+          showToast('コピーできませんでした');
         }
         document.body.removeChild(ta);
       }
@@ -467,459 +625,106 @@
           .replace(/'/g, '&#39;');
       }
 
-      function getUserColor(name) {
-        const palette = [
-          { bg: 'bg-cyan-500/15', text: 'text-cyan-300', border: 'border-cyan-500/30' },
-          { bg: 'bg-indigo-500/15', text: 'text-indigo-300', border: 'border-indigo-500/30' },
-          { bg: 'bg-emerald-500/15', text: 'text-emerald-300', border: 'border-emerald-500/30' },
-          { bg: 'bg-amber-500/15', text: 'text-amber-300', border: 'border-amber-500/30' },
-          { bg: 'bg-fuchsia-500/15', text: 'text-fuchsia-300', border: 'border-fuchsia-500/30' },
-          { bg: 'bg-rose-500/15', text: 'text-rose-300', border: 'border-rose-500/30' }
-        ];
-        let hash = 0;
-        for (let i = 0; i < name.length; i++) {
-          hash = ((hash << 5) - hash) + name.charCodeAt(i);
-          hash |= 0;
-        }
-        return palette[Math.abs(hash) % palette.length];
-      }
-
       function formatTime(iso) {
         try {
           const d = new Date(iso);
-          return d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          return d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
         } catch (e) {
           return '';
         }
       }
 
-      function storageKeyForRoom(room) {
-        return 'lounge_chat_v1_' + room;
+      function getTopicName() {
+        return 'loungechat-v2-' + state.room.toLowerCase();
       }
 
-      function relayTopicForRoom(room) {
-        return 'lounge-chat-room-' + room.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+      function getStorageKey() {
+        return 'loungechat_v2_msgs_' + state.room;
       }
 
-      // --- Turn & State Computation ---
-      function getChatMessages() {
-        return state.messages.filter(function (m) { return m.type !== 'system'; });
+      function buildInviteUrl() {
+        const base = (window.location.origin && window.location.origin !== 'null')
+          ? window.location.origin + window.location.pathname
+          : 'https://<user>.github.io/<repo>/index.html';
+        return base + '?room=' + encodeURIComponent(state.room);
       }
 
-      function computeTurnStatus() {
-        const chatMsgs = getChatMessages();
-        const turnCount = chatMsgs.length;
-        const lastMsg = chatMsgs.length > 0 ? chatMsgs[chatMsgs.length - 1] : null;
-        const lastSpeaker = lastMsg ? lastMsg.sender : null;
-
-        if (turnCount >= state.maxTurns) {
-          return { code: 'LIMIT_REACHED', label: '上限に達しました', canSend: false, turnCount: turnCount, lastSpeaker: lastSpeaker };
-        }
-        if (state.policy === 'strict' && lastSpeaker === state.user) {
-          return { code: 'WAITING', label: '相手の返信待ち', canSend: false, turnCount: turnCount, lastSpeaker: lastSpeaker };
-        }
-        return { code: 'READY', label: '入力可能', canSend: true, turnCount: turnCount, lastSpeaker: lastSpeaker };
+      function setStatus(mode, text) {
+        els.statusDot.className = 'status-dot' + (mode ? ' ' + mode : '');
+        els.statusText.textContent = text;
       }
 
-      function buildPublicState() {
-        const turnInfo = computeTurnStatus();
-        const now = Date.now();
-        const activePeers = [];
-        state.participants.forEach(function (ts, name) {
-          if (now - ts < 90000) activePeers.push(name);
-        });
-        if (activePeers.indexOf(state.user) === -1) activePeers.unshift(state.user);
-
-        return {
-          room: state.room,
-          currentUser: state.user,
-          mode: state.mode,
-          policy: state.policy,
-          messageCount: turnInfo.turnCount,
-          maxMessages: state.maxTurns,
-          status: turnInfo.code,
-          canSend: turnInfo.canSend,
-          lastSender: turnInfo.lastSpeaker,
-          lastSeq: state.messages.length,
-          participants: activePeers,
-          recentMessages: state.messages.slice(-5).map(function (m) {
-            return {
-              seq: m.seq,
-              sender: m.sender,
-              type: m.type,
-              text: m.text,
-              timestamp: m.timestamp
-            };
-          })
-        };
+      // --- Message State & Rendering ---
+      function persistMessages() {
+        safeSet(getStorageKey(), JSON.stringify(state.messages.slice(-200)));
       }
 
-      // --- Message Management ---
-      function addMessage(msg, shouldPersist) {
+      function addMessage(msg, shouldSave) {
         if (!msg || !msg.id || state.seenIds.has(msg.id)) return false;
         state.seenIds.add(msg.id);
-        const normalized = {
-          id: msg.id,
-          seq: state.messages.length + 1,
-          sender: msg.sender || 'Guest',
-          type: msg.type || 'chat', // 'chat' | 'turn-pass' | 'system'
+        state.messages.push({
+          id: String(msg.id),
+          sender: String(msg.sender || 'ゲスト'),
           text: String(msg.text || ''),
           timestamp: msg.timestamp || new Date().toISOString()
-        };
-        state.messages.push(normalized);
-        if (normalized.type !== 'system') {
-          state.participants.set(normalized.sender, Date.now());
-        }
-        if (shouldPersist) {
-          persistLocalMessages();
-        }
-        renderAll();
+        });
+        state.messages.sort(function (a, b) {
+          return a.timestamp.localeCompare(b.timestamp);
+        });
+        if (shouldSave) persistMessages();
+        renderMessages();
         return true;
       }
 
-      function persistLocalMessages() {
-        const payload = JSON.stringify(state.messages.slice(-200));
-        safeSetStorage(storageKeyForRoom(state.room), payload);
-      }
-
-      function loadLocalMessages() {
+      function loadCachedMessages() {
         state.messages = [];
         state.seenIds = new Set();
-        const raw = safeGetStorage(storageKeyForRoom(state.room));
+        const raw = safeGet(getStorageKey());
         if (raw) {
           try {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              parsed.forEach(function (m) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+              arr.forEach(function (m) {
                 if (m && m.id && !state.seenIds.has(m.id)) {
                   state.seenIds.add(m.id);
                   state.messages.push({
-                    id: m.id,
-                    seq: state.messages.length + 1,
-                    sender: m.sender || 'Guest',
-                    type: m.type || 'chat',
+                    id: String(m.id),
+                    sender: String(m.sender || 'ゲスト'),
                     text: String(m.text || ''),
                     timestamp: m.timestamp || new Date().toISOString()
                   });
-                  if (m.type !== 'system') {
-                    state.participants.set(m.sender, Date.now());
-                  }
                 }
               });
             }
-          } catch (e) {
-            // Ignore malformed storage
-          }
-        }
-        if (state.messages.length === 0) {
-          addMessage({
-            id: 'sys-welcome-' + state.room,
-            sender: 'SYSTEM',
-            type: 'system',
-            text: 'ルーム「' + state.room + '」に参加しました。下の入力欄からメッセージを送信して会話を始めましょう。',
-            timestamp: new Date().toISOString()
-          }, false);
-        }
-      }
-
-      // --- Transport Layer (Local BroadcastChannel + Optional ntfy.sh HTTPS Relay) ---
-      function teardownTransport() {
-        if (state.broadcastChannel) {
-          try { state.broadcastChannel.close(); } catch (e) {}
-          state.broadcastChannel = null;
-        }
-        if (state.pollTimer) {
-          clearInterval(state.pollTimer);
-          state.pollTimer = null;
-        }
-        if (state.heartbeatTimer) {
-          clearInterval(state.heartbeatTimer);
-          state.heartbeatTimer = null;
-        }
-      }
-
-      function setupTransport() {
-        teardownTransport();
-        state.participants.set(state.user, Date.now());
-
-        // Always set up BroadcastChannel for same-browser tabs
-        if (typeof BroadcastChannel !== 'undefined') {
-          try {
-            state.broadcastChannel = new BroadcastChannel('lounge_chat_bc_' + state.room);
-            state.broadcastChannel.onmessage = function (ev) {
-              const data = ev.data;
-              if (!data || typeof data !== 'object') return;
-              if (data.kind === 'message' && data.payload) {
-                addMessage(data.payload, true);
-              } else if (data.kind === 'presence' && data.user) {
-                state.participants.set(data.user, Date.now());
-                renderStatusAndState();
-              } else if (data.kind === 'clear') {
-                state.messages = [];
-                state.seenIds = new Set();
-                addMessage({
-                  id: 'sys-cleared-' + Date.now(),
-                  sender: 'SYSTEM',
-                  type: 'system',
-                  text: 'チャット履歴がクリアされました。',
-                  timestamp: new Date().toISOString()
-                }, false);
-              }
-            };
-          } catch (e) {
-            state.broadcastChannel = null;
-          }
-        }
-
-        // Send presence heartbeat
-        function emitPresence() {
-          state.participants.set(state.user, Date.now());
-          if (state.broadcastChannel) {
-            try {
-              state.broadcastChannel.postMessage({ kind: 'presence', user: state.user });
-            } catch (e) {}
-          }
-        }
-        emitPresence();
-        state.heartbeatTimer = setInterval(emitPresence, 15000);
-
-        if (state.mode === 'relay') {
-          state.relayStatus = 'connecting';
-          renderConnectionBadge();
-          pollRelayOnce();
-          state.pollTimer = setInterval(pollRelayOnce, 2500);
-        } else {
-          state.relayStatus = 'local';
-          renderConnectionBadge();
-        }
-      }
-
-      async function pollRelayOnce() {
-        if (state.mode !== 'relay') return;
-        const topic = relayTopicForRoom(state.room);
-        const url = 'https://ntfy.sh/' + encodeURIComponent(topic) + '/json?poll=1&since=' + state.lastRelayTimestamp;
-        try {
-          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const text = await res.text();
-          state.relayStatus = 'connected';
-          renderConnectionBadge();
-
-          const lines = text.split('\n').filter(function (l) { return l.trim().length > 0; });
-          lines.forEach(function (line) {
-            try {
-              const item = JSON.parse(line);
-              if (item && item.time && item.time >= state.lastRelayTimestamp) {
-                state.lastRelayTimestamp = item.time;
-              }
-              if (item && item.event === 'message' && item.message) {
-                const parsed = JSON.parse(item.message);
-                if (parsed && parsed.id && parsed.sender) {
-                  addMessage(parsed, true);
-                }
-              }
-            } catch (e) {
-              // Ignore non-JSON lines
-            }
-          });
-        } catch (err) {
-          state.relayStatus = 'error';
-          renderConnectionBadge();
-        }
-      }
-
-      async function publishMessage(text, type) {
-        const trimmed = String(text || '').trim();
-        if (!trimmed) return false;
-
-        const turnInfo = computeTurnStatus();
-        if (!turnInfo.canSend) {
-          if (turnInfo.code === 'LIMIT_REACHED') {
-            showToast('最大メッセージ数 (' + state.maxTurns + ') に達しました。設定で上限を増やすか履歴をクリアしてください。', 'warn');
-          } else {
-            showToast('交互に発言する設定のため、相手の返信を待っています。', 'warn');
-          }
-          return false;
-        }
-
-        const msg = {
-          id: 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-          sender: state.user,
-          type: type || 'chat',
-          text: trimmed,
-          timestamp: new Date().toISOString()
-        };
-
-        addMessage(msg, true);
-
-        if (state.broadcastChannel) {
-          try {
-            state.broadcastChannel.postMessage({ kind: 'message', payload: msg });
           } catch (e) {}
         }
-
-        if (state.mode === 'relay') {
-          const topic = relayTopicForRoom(state.room);
-          try {
-            const res = await fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-              body: JSON.stringify(msg)
-            });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            state.relayStatus = 'connected';
-            renderConnectionBadge();
-          } catch (e) {
-            state.relayStatus = 'error';
-            renderConnectionBadge();
-            showToast('オンライン中継への送信に失敗しました（ローカルには反映済み）', 'error');
-          }
-        }
-        return true;
+        renderMessages();
       }
 
-      // --- Sample Peer Reply (For single-tab testing) ---
-      const simulatedReplies = [
-        'こんにちは！ルームに入れました。今日はどんな話題でお話ししましょうか？',
-        'なるほど、面白い視点ですね。もう少し詳しく聞かせていただけますか？',
-        'たしかにその通りだと思います。別の角度から見るとどうでしょうか？',
-        'ありがとうございます！とても参考になりました。他に気になっていることはありますか？'
-      ];
-
-      function triggerSimulatedPeer() {
-        const peerName = state.user === 'Guest-B' ? 'Guest-C' : 'Guest-B';
-        const replyText = simulatedReplies[state.simIndex % simulatedReplies.length];
-        state.simIndex += 1;
-
-        const msg = {
-          id: 'sim-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-          sender: peerName,
-          type: 'chat',
-          text: replyText,
-          timestamp: new Date().toISOString()
-        };
-
-        addMessage(msg, true);
-        if (state.broadcastChannel) {
-          try {
-            state.broadcastChannel.postMessage({ kind: 'message', payload: msg });
-          } catch (e) {}
-        }
-        showToast(peerName + ' からのテスト返信を受信しました', 'info');
-      }
-
-      // --- Rendering ---
-      function renderConnectionBadge() {
-        if (state.mode === 'local') {
-          els.connectionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/30';
-          els.connectionDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-          els.connectionLabel.textContent = 'LOCAL SYNC';
-        } else if (state.relayStatus === 'connected') {
-          els.connectionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30';
-          els.connectionDot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-pulse';
-          els.connectionLabel.textContent = 'ONLINE';
-        } else if (state.relayStatus === 'error') {
-          els.connectionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-rose-500/10 text-rose-300 border border-rose-500/30';
-          els.connectionDot.className = 'w-2 h-2 rounded-full bg-rose-400';
-          els.connectionLabel.textContent = 'OFFLINE';
-        } else {
-          els.connectionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30';
-          els.connectionDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-          els.connectionLabel.textContent = 'CONNECTING';
-        }
-      }
-
-      function renderStatusAndState() {
-        const pub = buildPublicState();
-        const turnInfo = computeTurnStatus();
-
-        els.statusRoom.textContent = pub.room;
-        els.statusUser.textContent = pub.currentUser;
-        els.statusTurns.textContent = pub.messageCount + ' / ' + pub.maxMessages;
-        els.lastSpeakerDisplay.innerHTML = '直前: <span class="text-slate-200">' + escapeHtml(pub.lastSender || 'なし') + '</span>';
-
-        // Turn Badge
-        els.turnStateBadge.setAttribute('data-turn-state', turnInfo.code);
-        els.turnStateBadge.textContent = turnInfo.label;
-        if (turnInfo.code === 'READY') {
-          els.turnStateBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-          els.sendBtn.disabled = false;
-          els.passTurnBtn.disabled = false;
-        } else if (turnInfo.code === 'WAITING') {
-          els.turnStateBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-          els.sendBtn.disabled = true;
-          els.passTurnBtn.disabled = true;
-        } else {
-          els.turnStateBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
-          els.sendBtn.disabled = true;
-          els.passTurnBtn.disabled = true;
-        }
-
-        // Participants
-        els.participantsList.innerHTML = pub.participants.map(function (name) {
-          const c = getUserColor(name);
-          const isSelf = name === state.user;
-          return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] border ' + c.bg + ' ' + c.text + ' ' + c.border + '">' +
-            escapeHtml(name) + (isSelf ? ' (あなた)' : '') +
-            '</span>';
-        }).join('');
-
-        // Invite URL & Guide
-        const peerName = state.user === 'Guest-B' ? 'Guest-A' : 'Guest-B';
-        const base = window.location.origin && window.location.origin !== 'null'
-          ? window.location.origin + window.location.pathname
-          : 'https://<user>.github.io/<repo>/index.html';
-        const peerUrl = base + '?room=' + encodeURIComponent(state.room) +
-          '&user=' + encodeURIComponent(peerName) +
-          '&mode=' + encodeURIComponent(state.mode) +
-          '&policy=' + encodeURIComponent(state.policy) +
-          '&maxTurns=' + encodeURIComponent(String(state.maxTurns));
-        els.peerUrlPreview.value = peerUrl;
-
-        els.guideBox.textContent =
-          'ルーム「' + state.room + '」の会話ルームです（表示名: ' + peerName + '）。\n' +
-          '1. 画面中央のメッセージ一覧で最新のコメントを確認してください。\n' +
-          '2. ステータスが「入力可能」のときに入力欄へ書き込んで送信してください。\n' +
-          '3. 送信後は相手の返信が届くまで少しお待ちください。';
-
-        // Room State JSON Mirror
-        els.roomStateJson.textContent = JSON.stringify(pub, null, 2);
+      function renderHeader() {
+        els.headerRoomTitle.textContent = 'ルーム: ' + state.room;
+        els.headerUserName.textContent = state.name;
+        els.inputInviteUrl.value = buildInviteUrl();
+        document.title = state.room + ' - チャットルーム';
       }
 
       function renderMessages() {
+        if (state.messages.length === 0) {
+          els.messageList.innerHTML = '<div class="empty-state">まだメッセージはありません。下の入力欄からメッセージを送ってみましょう。</div>';
+          return;
+        }
+
         const html = state.messages.map(function (m) {
-          if (m.type === 'system') {
-            return (
-              '<article data-msg-id="' + escapeHtml(m.id) + '" data-seq="' + m.seq + '" data-sender="SYSTEM" data-type="system" data-timestamp="' + escapeHtml(m.timestamp) + '" ' +
-              'class="px-3.5 py-2 rounded-xl bg-slate-800/60 border border-slate-700/70 text-xs text-slate-300 flex items-start gap-2">' +
-              '<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 shrink-0 mt-0.5">INFO #' + m.seq + '</span>' +
-              '<p class="leading-relaxed">' + escapeHtml(m.text) + '</p>' +
-              '</article>'
-            );
-          }
-
-          const isSelf = m.sender === state.user;
-          const color = getUserColor(m.sender);
-          const isTurnPass = m.type === 'turn-pass';
-          const alignClass = isSelf ? 'ml-auto border-cyan-500/30 bg-cyan-950/25' : 'mr-auto border-slate-700/80 bg-slate-950/70';
-
+          const isSelf = m.sender === state.name;
+          const rowClass = isSelf ? 'msg-row self' : 'msg-row peer';
           return (
-            '<article data-msg-id="' + escapeHtml(m.id) + '" data-seq="' + m.seq + '" data-sender="' + escapeHtml(m.sender) + '" data-type="' + escapeHtml(m.type) + '" data-timestamp="' + escapeHtml(m.timestamp) + '" ' +
-            'class="max-w-[92%] sm:max-w-[85%] rounded-2xl border p-3.5 shadow-sm ' + alignClass + '">' +
-              '<div class="flex items-center justify-between gap-3 mb-1.5">' +
-                '<div class="flex items-center gap-2 min-w-0">' +
-                  '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold border ' + color.bg + ' ' + color.text + ' ' + color.border + '">' +
-                    escapeHtml(m.sender) +
-                  '</span>' +
-                  (isTurnPass ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">順番を譲る</span>' : '') +
-                '</div>' +
-                '<div class="flex items-center gap-2 text-[10px] font-mono text-slate-500 shrink-0">' +
-                  '<span>#' + m.seq + '</span>' +
-                  '<span>' + escapeHtml(formatTime(m.timestamp)) + '</span>' +
-                '</div>' +
+            '<div class="' + rowClass + '" data-msg-id="' + escapeHtml(m.id) + '" data-sender="' + escapeHtml(m.sender) + '">' +
+              '<div class="msg-header">' +
+                '<span class="msg-sender">' + escapeHtml(m.sender) + '</span>' +
+                '<span>' + escapeHtml(formatTime(m.timestamp)) + '</span>' +
               '</div>' +
-              '<div class="text-sm text-slate-100 whitespace-pre-wrap break-words leading-relaxed">' + escapeHtml(m.text) + '</div>' +
-            '</article>'
+              '<div class="msg-bubble">' + escapeHtml(m.text) + '</div>' +
+            '</div>'
           );
         }).join('');
 
@@ -927,10 +732,114 @@
         els.messageList.scrollTop = els.messageList.scrollHeight;
       }
 
-      function renderAll() {
-        renderMessages();
-        renderStatusAndState();
-        renderConnectionBadge();
+      // --- Online HTTPS Relay (Works across separate Cloud Computers on GitHub Pages) ---
+      async function pollRelay() {
+        if (state.isPolling) return;
+        state.isPolling = true;
+        const topic = getTopicName();
+        const sinceParam = state.lastNtfyId ? encodeURIComponent(state.lastNtfyId) : '12h';
+        const url = state.relayBase + '/' + encodeURIComponent(topic) + '/json?poll=1&since=' + sinceParam;
+
+        try {
+          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const raw = await res.text();
+          setStatus('online', 'オンライン');
+
+          const lines = raw.split('\n');
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+            try {
+              const evt = JSON.parse(line);
+              if (evt && evt.id) {
+                state.lastNtfyId = evt.id;
+              }
+              if (evt && evt.event === 'message' && evt.message) {
+                const payload = JSON.parse(evt.message);
+                if (payload && payload.id && payload.text) {
+                  addMessage(payload, true);
+                }
+              }
+            } catch (e) {
+              // Ignore non-JSON messages
+            }
+          }
+        } catch (err) {
+          setStatus('error', '再接続中...');
+        } finally {
+          state.isPolling = false;
+        }
+      }
+
+      async function sendMessage(text) {
+        const trimmed = String(text || '').trim();
+        if (!trimmed || state.isSending) return;
+
+        state.isSending = true;
+        els.sendBtn.disabled = true;
+
+        const msg = {
+          id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+          sender: state.name,
+          text: trimmed,
+          timestamp: new Date().toISOString()
+        };
+
+        // Optimistically display locally and sync same-browser tabs
+        addMessage(msg, true);
+        if (state.channel) {
+          try { state.channel.postMessage({ type: 'msg', payload: msg }); } catch (e) {}
+        }
+
+        // Publish to HTTPS relay for cross-browser / cloud-computer sync
+        const topic = getTopicName();
+        try {
+          const res = await fetch(state.relayBase + '/' + encodeURIComponent(topic), {
+            method: 'POST',
+            body: JSON.stringify(msg)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          setStatus('online', 'オンライン');
+        } catch (err) {
+          setStatus('error', '送信リトライが必要');
+          showToast('オンライン中継への送信に失敗しました。ネットワークを確認してください。');
+        } finally {
+          state.isSending = false;
+          els.sendBtn.disabled = false;
+        }
+      }
+
+      function connectRoom() {
+        if (state.pollTimer) {
+          clearInterval(state.pollTimer);
+          state.pollTimer = null;
+        }
+        if (state.channel) {
+          try { state.channel.close(); } catch (e) {}
+          state.channel = null;
+        }
+
+        state.lastNtfyId = null;
+        renderHeader();
+        loadCachedMessages();
+        setStatus('', '接続中...');
+
+        // Same-browser tab sync
+        if (typeof BroadcastChannel !== 'undefined') {
+          try {
+            state.channel = new BroadcastChannel('loungechat_bc_' + state.room);
+            state.channel.onmessage = function (ev) {
+              if (ev.data && ev.data.type === 'msg' && ev.data.payload) {
+                addMessage(ev.data.payload, true);
+              }
+            };
+          } catch (e) {}
+        }
+
+        // Cross-computer HTTPS polling
+        pollRelay();
+        state.pollTimer = setInterval(pollRelay, 2500);
       }
 
       // --- Export Helpers ---
@@ -944,37 +853,13 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        showToast(filename + ' を保存しました', 'success');
+        showToast(filename + ' を保存しました');
       }
 
-      function exportJson() {
-        const data = {
-          exportedAt: new Date().toISOString(),
-          room: state.room,
-          mode: state.mode,
-          policy: state.policy,
-          messages: state.messages
-        };
-        downloadFile('chat-log-' + state.room + '.json', JSON.stringify(data, null, 2), 'application/json');
-      }
-
-      function exportMarkdown() {
-        const lines = [
-          '# Lounge Chat Log: ' + state.room,
-          '',
-          '- Exported: ' + new Date().toISOString(),
-          '- Mode: ' + state.mode,
-          '- Rule: ' + state.policy,
-          '',
-          '## Messages',
-          ''
-        ];
-        state.messages.forEach(function (m) {
-          lines.push('### #' + m.seq + ' ' + m.sender + ' (' + m.timestamp + ')');
-          lines.push(m.text);
-          lines.push('');
-        });
-        downloadFile('chat-log-' + state.room + '.md', lines.join('\n'), 'text/markdown;charset=utf-8');
+      // --- Auto-resize textarea ---
+      function autoResizeInput() {
+        els.messageInput.style.height = 'auto';
+        els.messageInput.style.height = Math.min(140, Math.max(44, els.messageInput.scrollHeight)) + 'px';
       }
 
       // --- Event Listeners ---
@@ -982,13 +867,13 @@
         e.preventDefault();
         const text = els.messageInput.value;
         if (!text.trim()) return;
-        publishMessage(text, 'chat').then(function (ok) {
-          if (ok) {
-            els.messageInput.value = '';
-            els.messageInput.focus();
-          }
-        });
+        els.messageInput.value = '';
+        autoResizeInput();
+        sendMessage(text);
+        els.messageInput.focus();
       });
+
+      els.messageInput.addEventListener('input', autoResizeInput);
 
       els.messageInput.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
@@ -997,152 +882,97 @@
         }
       });
 
-      els.passTurnBtn.addEventListener('click', function () {
-        const draft = els.messageInput.value.trim();
-        const text = draft ? draft : 'どうぞ、お話しください。';
-        publishMessage(text, 'turn-pass').then(function (ok) {
-          if (ok) els.messageInput.value = '';
-        });
+      els.refreshBtn.addEventListener('click', function () {
+        pollRelay();
+        showToast('更新しました');
       });
 
-      els.simulatePeerBtn.addEventListener('click', triggerSimulatedPeer);
-
-      els.joinBtn.addEventListener('click', function () {
-        const newUser = els.userNameInput.value.trim().slice(0, 32) || 'Guest-A';
-        const newRoom = els.roomIdInput.value.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'room-01';
-        const newMode = els.transportSelect.value === 'relay' ? 'relay' : 'local';
-        const newPolicy = els.turnPolicySelect.value === 'strict' ? 'strict' : 'free';
-        const newMaxTurns = Math.min(200, Math.max(2, parseInt(els.maxTurnsInput.value, 10) || 20));
-
-        const roomChanged = newRoom !== state.room;
-        state.user = newUser;
-        state.room = newRoom;
-        state.mode = newMode;
-        state.policy = newPolicy;
-        state.maxTurns = newMaxTurns;
-
-        els.userNameInput.value = state.user;
-        els.roomIdInput.value = state.room;
-        els.maxTurnsInput.value = String(state.maxTurns);
-
-        if (roomChanged) {
-          state.participants = new Map();
-          loadLocalMessages();
-        }
-        setupTransport();
-        renderAll();
-        showToast('ルーム「' + state.room + '」に ' + state.user + ' として接続しました', 'success');
+      els.inviteBtn.addEventListener('click', function () {
+        copyText(buildInviteUrl(), '招待URLをコピーしました');
       });
 
-      els.transportSelect.addEventListener('change', function () {
-        if (els.transportSelect.value === 'relay') {
-          els.transportHint.textContent = 'オンライン中継を使用します。別の端末やブラウザから同じルームIDで会話できます（機密情報は入力しないでください）。';
+      els.settingsBtn.addEventListener('click', function () {
+        els.inputName.value = state.name;
+        els.inputRoom.value = state.room;
+        els.inputRelay.value = state.relayBase;
+        els.inputInviteUrl.value = buildInviteUrl();
+        els.settingsModal.classList.add('open');
+      });
+
+      function closeModal() {
+        els.settingsModal.classList.remove('open');
+      }
+
+      els.closeModalBtn.addEventListener('click', closeModal);
+      els.settingsModal.addEventListener('click', function (e) {
+        if (e.target === els.settingsModal) closeModal();
+      });
+
+      els.copyInviteModalBtn.addEventListener('click', function () {
+        copyText(els.inputInviteUrl.value, '招待URLをコピーしました');
+      });
+
+      els.saveSettingsBtn.addEventListener('click', function () {
+        const nextName = els.inputName.value.trim().slice(0, 32) || state.name;
+        const nextRoom = sanitizeRoom(els.inputRoom.value);
+        const nextRelay = (els.inputRelay.value.trim() || 'https://ntfy.sh').replace(/\/+$/, '');
+
+        const needReconnect = nextRoom !== state.room || nextRelay !== state.relayBase;
+        state.name = nextName;
+        state.room = nextRoom;
+        state.relayBase = nextRelay;
+        safeSet('lounge_user_name', state.name);
+
+        closeModal();
+        if (needReconnect) {
+          connectRoom();
         } else {
-          els.transportHint.textContent = '同じブラウザで別タブを開くと即座に同期します。別のPCやブラウザの方と話す場合は「オンライン中継」を選択してください。';
+          renderHeader();
+          renderMessages();
         }
+        showToast('設定を反映しました');
       });
 
       els.clearBtn.addEventListener('click', function () {
         state.messages = [];
         state.seenIds = new Set();
-        safeSetStorage(storageKeyForRoom(state.room), '[]');
-        addMessage({
-          id: 'sys-cleared-' + Date.now(),
-          sender: 'SYSTEM',
-          type: 'system',
-          text: 'チャット履歴がクリアされました。新しい会話を始められます。',
-          timestamp: new Date().toISOString()
-        }, false);
-        if (state.broadcastChannel) {
-          try { state.broadcastChannel.postMessage({ kind: 'clear' }); } catch (e) {}
-        }
-        showToast('履歴をクリアしました', 'info');
+        safeSet(getStorageKey(), '[]');
+        renderMessages();
+        closeModal();
+        showToast('画面の履歴をクリアしました');
       });
 
-      els.copyPeerUrlBtn.addEventListener('click', function () {
-        copyText(els.peerUrlPreview.value, '招待URLをコピーしました');
+      els.exportJsonBtn.addEventListener('click', function () {
+        downloadFile(
+          'chat-' + state.room + '.json',
+          JSON.stringify({ room: state.room, exportedAt: new Date().toISOString(), messages: state.messages }, null, 2),
+          'application/json'
+        );
       });
 
-      els.copyGuideBtn.addEventListener('click', function () {
-        copyText(els.guideBox.textContent, '会話ガイドをコピーしました');
+      els.exportMdBtn.addEventListener('click', function () {
+        const lines = ['# チャット履歴 (' + state.room + ')', ''];
+        state.messages.forEach(function (m) {
+          lines.push('**' + m.sender + '** (' + formatTime(m.timestamp) + ')');
+          lines.push(m.text);
+          lines.push('');
+        });
+        downloadFile('chat-' + state.room + '.md', lines.join('\n'), 'text/markdown;charset=utf-8');
       });
 
-      els.toggleSidebarBtn.addEventListener('click', function () {
-        els.sidebarPanel.classList.toggle('hidden');
-        els.sidebarPanel.classList.toggle('flex');
-      });
-
-      els.exportJsonBtn.addEventListener('click', exportJson);
-      els.exportMdBtn.addEventListener('click', exportMarkdown);
-      els.exportJsonMobileBtn.addEventListener('click', exportJson);
-      els.exportMdMobileBtn.addEventListener('click', exportMarkdown);
-
-      // Sync across tabs via localStorage storage event as fallback
       window.addEventListener('storage', function (e) {
-        if (e.key === storageKeyForRoom(state.room) && e.newValue) {
+        if (e.key === getStorageKey() && e.newValue) {
           try {
-            const incoming = JSON.parse(e.newValue);
-            if (Array.isArray(incoming)) {
-              let changed = false;
-              incoming.forEach(function (m) {
-                if (m && m.id && !state.seenIds.has(m.id)) {
-                  state.seenIds.add(m.id);
-                  state.messages.push({
-                    id: m.id,
-                    seq: state.messages.length + 1,
-                    sender: m.sender || 'Guest',
-                    type: m.type || 'chat',
-                    text: String(m.text || ''),
-                    timestamp: m.timestamp || new Date().toISOString()
-                  });
-                  if (m.type !== 'system') state.participants.set(m.sender, Date.now());
-                  changed = true;
-                }
-              });
-              if (changed) renderAll();
+            const arr = JSON.parse(e.newValue);
+            if (Array.isArray(arr)) {
+              arr.forEach(function (m) { addMessage(m, false); });
             }
           } catch (err) {}
         }
       });
 
-      // --- Global Programmatic API ---
-      window.ChatRoom = {
-        getState: function () {
-          return buildPublicState();
-        },
-        getMessages: function (sinceSeq) {
-          const minSeq = Number(sinceSeq) || 0;
-          return state.messages.filter(function (m) { return m.seq > minSeq; });
-        },
-        sendMessage: function (text, type) {
-          return publishMessage(text, type || 'chat');
-        },
-        configure: function (opts) {
-          if (!opts || typeof opts !== 'object') return buildPublicState();
-          if (opts.user || opts.name) els.userNameInput.value = String(opts.user || opts.name);
-          if (opts.room) els.roomIdInput.value = String(opts.room);
-          if (opts.mode) els.transportSelect.value = opts.mode === 'relay' ? 'relay' : 'local';
-          if (opts.policy) els.turnPolicySelect.value = opts.policy === 'strict' ? 'strict' : 'free';
-          if (opts.maxTurns) els.maxTurnsInput.value = String(opts.maxTurns);
-          els.joinBtn.click();
-          return buildPublicState();
-        }
-      };
-
-      // --- Initial Boot ---
-      els.userNameInput.value = state.user;
-      els.roomIdInput.value = state.room;
-      els.transportSelect.value = state.mode;
-      els.turnPolicySelect.value = state.policy;
-      els.maxTurnsInput.value = String(state.maxTurns);
-
-      loadLocalMessages();
-      setupTransport();
-      renderAll();
-
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
+      // Boot immediately in online mode
+      connectRoom();
     })();
   </script>
 </body>
