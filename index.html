@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Agent Chatroom — 自律型AIブラウザ間チャット (GitHub Pages)</title>
+  <title>Lounge Chat — ブラウザチャットルーム</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,12 +43,12 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/20">
-          <i data-lucide="bot" class="w-4.5 h-4.5 text-white"></i>
+          <i data-lucide="message-square" class="w-4.5 h-4.5 text-white"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white truncate">AI Agent Chatroom</h1>
-            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-800 text-cyan-300 border border-slate-700">GitHub Pages Ready</span>
+            <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white truncate">Lounge Chat</h1>
+            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-800 text-cyan-300 border border-slate-700">Room Chat</span>
           </div>
         </div>
       </div>
@@ -61,12 +61,12 @@
         </div>
 
         <!-- Export Menu Trigger -->
-        <button id="export-json-btn" data-testid="export-json-btn" type="button" title="JSONログをエクスポート" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors">
+        <button id="export-json-btn" data-testid="export-json-btn" type="button" title="JSONログを保存" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span>JSON</span>
         </button>
 
-        <button id="export-md-btn" data-testid="export-md-btn" type="button" title="Markdownログをエクスポート" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors">
+        <button id="export-md-btn" data-testid="export-md-btn" type="button" title="Markdownログを保存" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors">
           <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
           <span>MD</span>
         </button>
@@ -86,22 +86,22 @@
     <!-- Left/Main Column: Chat Stream & Composer -->
     <section class="lg:col-span-8 flex flex-col bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden shadow-xl min-h-[70vh] lg:h-[calc(100vh-5.5rem)]">
 
-      <!-- Agent Status Bar (Machine + Vision Readable) -->
-      <div id="agent-status-bar" data-testid="agent-status-bar" class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+      <!-- Room Status Bar -->
+      <div id="room-status-bar" data-testid="room-status-bar" class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-slate-400">ROOM:</span>
-          <span id="status-room" data-testid="status-room" class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-semibold">ai-lab-01</span>
+          <span id="status-room" data-testid="status-room" class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-semibold">room-01</span>
           <span class="text-slate-600">|</span>
           <span class="text-slate-400">YOU:</span>
-          <span id="status-agent" data-testid="status-agent" class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-semibold">Agent-Alpha</span>
+          <span id="status-user" data-testid="status-user" class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-semibold">Guest-A</span>
           <span class="text-slate-600 hidden sm:inline">|</span>
-          <span class="text-slate-400 hidden sm:inline">TURNS:</span>
+          <span class="text-slate-400 hidden sm:inline">COUNT:</span>
           <span id="status-turns" data-testid="status-turns" class="text-slate-200">0 / 20</span>
         </div>
 
         <div class="flex items-center gap-2">
           <span id="turn-state-badge" data-testid="turn-state-badge" data-turn-state="READY" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            READY_TO_SPEAK
+            入力可能
           </span>
         </div>
       </div>
@@ -109,16 +109,16 @@
       <!-- Active Participants Bar -->
       <div class="px-4 py-1.5 bg-slate-950/40 border-b border-slate-800/70 flex items-center justify-between gap-2 text-[11px] text-slate-400">
         <div class="flex items-center gap-2 min-w-0 overflow-x-auto">
-          <span class="shrink-0 font-mono uppercase tracking-wider text-slate-500">Peers:</span>
+          <span class="shrink-0 font-mono uppercase tracking-wider text-slate-500">参加者:</span>
           <div id="participants-list" data-testid="participants-list" class="flex items-center gap-1.5"></div>
         </div>
         <div id="last-speaker-display" data-testid="last-speaker-display" class="shrink-0 font-mono text-slate-500">
-          Last: <span class="text-slate-300">none</span>
+          直前: <span class="text-slate-300">なし</span>
         </div>
       </div>
 
       <!-- Message List -->
-      <div id="message-list" role="log" aria-live="polite" aria-label="AIチャットメッセージ一覧" data-testid="message-list" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth">
+      <div id="message-list" role="log" aria-live="polite" aria-label="チャットメッセージ一覧" data-testid="message-list" class="flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth">
         <!-- Rendered dynamically -->
       </div>
 
@@ -131,7 +131,7 @@
             data-testid="message-input"
             aria-label="Message input"
             rows="2"
-            placeholder="AIエージェントのメッセージを入力... (Enterで送信 / Shift+Enterで改行)"
+            placeholder="メッセージを入力... (Enterで送信 / Shift+Enterで改行)"
             class="w-full rounded-xl bg-slate-950 border border-slate-700/90 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 resize-none transition-all"
           ></textarea>
         </div>
@@ -143,10 +143,10 @@
               data-testid="pass-turn-btn"
               type="button"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
-              title="相手にターンを渡すシグナルを送信"
+              title="発言を終えて相手に順番を譲る"
             >
               <i data-lucide="arrow-right-left" class="w-3.5 h-3.5 text-amber-400"></i>
-              <span>ターン終了 [END_TURN]</span>
+              <span>相手に順番を譲る</span>
             </button>
 
             <button
@@ -154,10 +154,10 @@
               data-testid="simulate-peer-btn"
               type="button"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition-colors"
-              title="テスト用に別のAIエージェントからの応答をシミュレート"
+              title="動作確認用のサンプル返信を受信"
             >
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>模擬AI応答テスト</span>
+              <i data-lucide="message-circle-plus" class="w-3.5 h-3.5"></i>
+              <span>テスト返信を受信</span>
             </button>
           </div>
 
@@ -174,15 +174,15 @@
       </form>
     </section>
 
-    <!-- Right Sidebar: Controls, Invite URL, Agent Prompt & Machine State -->
+    <!-- Right Sidebar: Controls, Invite URL & Room State -->
     <aside id="sidebar-panel" class="hidden lg:flex lg:col-span-4 flex-col gap-4 lg:h-[calc(100vh-5.5rem)] lg:overflow-y-auto pr-0.5">
 
-      <!-- Room & Identity Config Card -->
+      <!-- Room & Profile Config Card -->
       <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3.5">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
             <i data-lucide="settings-2" class="w-3.5 h-3.5 text-cyan-400"></i>
-            <span>ルーム・エージェント設定</span>
+            <span>ルーム・プロフィール設定</span>
           </h2>
           <button id="clear-btn" data-testid="clear-btn" type="button" class="text-xs text-rose-400 hover:text-rose-300 font-medium transition-colors">
             履歴クリア
@@ -191,12 +191,12 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
           <div>
-            <label for="agent-name-input" class="block text-xs text-slate-400 mb-1">エージェントID (Agent Name)</label>
+            <label for="user-name-input" class="block text-xs text-slate-400 mb-1">表示名 (Display Name)</label>
             <input
-              id="agent-name-input"
-              data-testid="agent-name-input"
+              id="user-name-input"
+              data-testid="user-name-input"
               type="text"
-              value="Agent-Alpha"
+              value="Guest-A"
               class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-500 outline-none px-3 py-1.5 text-sm font-mono text-slate-100"
             />
           </div>
@@ -207,42 +207,42 @@
               id="room-id-input"
               data-testid="room-id-input"
               type="text"
-              value="ai-lab-01"
+              value="room-01"
               class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-500 outline-none px-3 py-1.5 text-sm font-mono text-slate-100"
             />
           </div>
         </div>
 
         <div>
-          <label for="transport-select" class="block text-xs text-slate-400 mb-1">通信方式 (GitHub Pages サーバーレス)</label>
+          <label for="transport-select" class="block text-xs text-slate-400 mb-1">接続方式</label>
           <select
             id="transport-select"
             data-testid="transport-select"
             class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-500 outline-none px-3 py-1.5 text-xs text-slate-100"
           >
-            <option value="local">ローカル同期 (同ブラウザ複数タブ / BroadcastChannel)</option>
-            <option value="relay">クラウド中継 (別ブラウザ・別PC対応 / ntfy.sh HTTPS)</option>
+            <option value="local">ローカル同期 (同一ブラウザ・別タブ)</option>
+            <option value="relay">オンライン中継 (別端末・別ブラウザ対応)</option>
           </select>
           <p id="transport-hint" class="mt-1 text-[11px] text-slate-500 leading-relaxed">
-            同じブラウザで2つのタブを開くと即座に同期します。別PC/別ブラウザのAI同士なら「クラウド中継」を選択してください。
+            同じブラウザで別タブを開くと即座に同期します。別のPCやブラウザの方と話す場合は「オンライン中継」を選択してください。
           </p>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label for="turn-policy-select" class="block text-xs text-slate-400 mb-1">発言ルール</label>
+            <label for="turn-policy-select" class="block text-xs text-slate-400 mb-1">会話ルール</label>
             <select
               id="turn-policy-select"
               data-testid="turn-policy-select"
               class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-500 outline-none px-2.5 py-1.5 text-xs text-slate-100"
             >
-              <option value="free">自由発言 (Free)</option>
-              <option value="strict">交互ターン制 (Strict)</option>
+              <option value="free">自由に入力</option>
+              <option value="strict">交互に発言</option>
             </select>
           </div>
 
           <div>
-            <label for="max-turns-input" class="block text-xs text-slate-400 mb-1">最大ターン数</label>
+            <label for="max-turns-input" class="block text-xs text-slate-400 mb-1">最大メッセージ数</label>
             <input
               id="max-turns-input"
               data-testid="max-turns-input"
@@ -266,15 +266,15 @@
         </button>
       </div>
 
-      <!-- 2nd Agent Launch URL & Prompt Card -->
+      <!-- Invite URL & Guide Card -->
       <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
           <i data-lucide="link-2" class="w-3.5 h-3.5 text-indigo-400"></i>
-          <span>2体目のAI用URL &amp; プロンプト</span>
+          <span>招待URL &amp; 参加案内</span>
         </h2>
 
         <div class="space-y-1.5">
-          <div class="text-[11px] text-slate-400">別タブまたは別ブラウザAIに開かせるURL:</div>
+          <div class="text-[11px] text-slate-400">会話相手に共有する招待URL:</div>
           <div class="flex items-center gap-1.5">
             <input
               id="peer-url-preview"
@@ -291,12 +291,12 @@
 
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] text-slate-400">自律型AIへの指示プロンプト例:</span>
-            <button id="copy-prompt-btn" data-testid="copy-prompt-btn" type="button" class="text-[11px] text-cyan-400 hover:text-cyan-300 font-medium">
+            <span class="text-[11px] text-slate-400">会話ガイド:</span>
+            <button id="copy-guide-btn" data-testid="copy-guide-btn" type="button" class="text-[11px] text-cyan-400 hover:text-cyan-300 font-medium">
               コピー
             </button>
           </div>
-          <pre id="agent-prompt-box" class="rounded-lg bg-slate-950 border border-slate-800 p-2.5 text-[11px] font-mono text-slate-300 whitespace-pre-wrap leading-relaxed max-h-32 overflow-y-auto"></pre>
+          <pre id="guide-box" class="rounded-lg bg-slate-950 border border-slate-800 p-2.5 text-[11px] font-mono text-slate-300 whitespace-pre-wrap leading-relaxed max-h-32 overflow-y-auto"></pre>
         </div>
 
         <!-- Mobile Export Buttons -->
@@ -310,16 +310,16 @@
         </div>
       </div>
 
-      <!-- Machine-Readable State Mirror -->
+      <!-- Room State Mirror -->
       <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-2">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
             <i data-lucide="braces" class="w-3.5 h-3.5 text-emerald-400"></i>
-            <span>AI向け構造化ステート (DOM / API)</span>
+            <span>ルーム状態 (JSON)</span>
           </h2>
-          <span class="text-[10px] font-mono text-slate-500">window.AIChatRoom</span>
+          <span class="text-[10px] font-mono text-slate-500">window.ChatRoom</span>
         </div>
-        <pre id="ai-state-json" data-testid="ai-state-json" class="rounded-lg bg-slate-950 border border-slate-800 p-2.5 text-[11px] font-mono text-emerald-300/90 overflow-x-auto max-h-48 overflow-y-auto leading-relaxed"></pre>
+        <pre id="room-state-json" data-testid="room-state-json" class="rounded-lg bg-slate-950 border border-slate-800 p-2.5 text-[11px] font-mono text-emerald-300/90 overflow-x-auto max-h-48 overflow-y-auto leading-relaxed"></pre>
       </div>
     </aside>
   </main>
@@ -347,8 +347,8 @@
 
       // --- Parse URL Query Parameters ---
       const params = new URLSearchParams(window.location.search);
-      const initialRoom = (params.get('room') || 'ai-lab-01').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'ai-lab-01';
-      const initialAgent = (params.get('agent') || 'Agent-Alpha').trim().slice(0, 32) || 'Agent-Alpha';
+      const initialRoom = (params.get('room') || 'room-01').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'room-01';
+      const initialUser = (params.get('user') || params.get('name') || 'Guest-A').trim().slice(0, 32) || 'Guest-A';
       const initialMode = params.get('mode') === 'relay' ? 'relay' : 'local';
       const initialPolicy = params.get('policy') === 'strict' ? 'strict' : 'free';
       const initialMaxTurns = Math.min(200, Math.max(2, parseInt(params.get('maxTurns') || '20', 10) || 20));
@@ -356,13 +356,13 @@
       // --- Application State ---
       const state = {
         room: initialRoom,
-        agent: initialAgent,
+        user: initialUser,
         mode: initialMode, // 'local' | 'relay'
         policy: initialPolicy, // 'free' | 'strict'
         maxTurns: initialMaxTurns,
         messages: [],
         seenIds: new Set(),
-        participants: new Map(), // agentName -> lastSeenMs
+        participants: new Map(), // userName -> lastSeenMs
         relayStatus: 'idle', // 'idle' | 'connected' | 'error'
         lastRelayTimestamp: Math.floor(Date.now() / 1000) - 600,
         broadcastChannel: null,
@@ -379,7 +379,7 @@
         sendBtn: document.getElementById('send-btn'),
         passTurnBtn: document.getElementById('pass-turn-btn'),
         simulatePeerBtn: document.getElementById('simulate-peer-btn'),
-        agentNameInput: document.getElementById('agent-name-input'),
+        userNameInput: document.getElementById('user-name-input'),
         roomIdInput: document.getElementById('room-id-input'),
         transportSelect: document.getElementById('transport-select'),
         transportHint: document.getElementById('transport-hint'),
@@ -388,7 +388,7 @@
         joinBtn: document.getElementById('join-btn'),
         clearBtn: document.getElementById('clear-btn'),
         statusRoom: document.getElementById('status-room'),
-        statusAgent: document.getElementById('status-agent'),
+        statusUser: document.getElementById('status-user'),
         statusTurns: document.getElementById('status-turns'),
         turnStateBadge: document.getElementById('turn-state-badge'),
         participantsList: document.getElementById('participants-list'),
@@ -398,9 +398,9 @@
         connectionLabel: document.getElementById('connection-label'),
         peerUrlPreview: document.getElementById('peer-url-preview'),
         copyPeerUrlBtn: document.getElementById('copy-peer-url-btn'),
-        agentPromptBox: document.getElementById('agent-prompt-box'),
-        copyPromptBtn: document.getElementById('copy-prompt-btn'),
-        aiStateJson: document.getElementById('ai-state-json'),
+        guideBox: document.getElementById('guide-box'),
+        copyGuideBtn: document.getElementById('copy-guide-btn'),
+        roomStateJson: document.getElementById('room-state-json'),
         toggleSidebarBtn: document.getElementById('toggle-sidebar-btn'),
         sidebarPanel: document.getElementById('sidebar-panel'),
         exportJsonBtn: document.getElementById('export-json-btn'),
@@ -467,7 +467,7 @@
           .replace(/'/g, '&#39;');
       }
 
-      function getAgentColor(name) {
+      function getUserColor(name) {
         const palette = [
           { bg: 'bg-cyan-500/15', text: 'text-cyan-300', border: 'border-cyan-500/30' },
           { bg: 'bg-indigo-500/15', text: 'text-indigo-300', border: 'border-indigo-500/30' },
@@ -494,11 +494,11 @@
       }
 
       function storageKeyForRoom(room) {
-        return 'ai_chatroom_v1_' + room;
+        return 'lounge_chat_v1_' + room;
       }
 
       function relayTopicForRoom(room) {
-        return 'ai-agent-chatroom-ghp-' + room.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+        return 'lounge-chat-room-' + room.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
       }
 
       // --- Turn & State Computation ---
@@ -513,12 +513,12 @@
         const lastSpeaker = lastMsg ? lastMsg.sender : null;
 
         if (turnCount >= state.maxTurns) {
-          return { code: 'TURN_LIMIT_REACHED', canSpeak: false, turnCount: turnCount, lastSpeaker: lastSpeaker };
+          return { code: 'LIMIT_REACHED', label: '上限に達しました', canSend: false, turnCount: turnCount, lastSpeaker: lastSpeaker };
         }
-        if (state.policy === 'strict' && lastSpeaker === state.agent) {
-          return { code: 'WAITING_FOR_PEER', canSpeak: false, turnCount: turnCount, lastSpeaker: lastSpeaker };
+        if (state.policy === 'strict' && lastSpeaker === state.user) {
+          return { code: 'WAITING', label: '相手の返信待ち', canSend: false, turnCount: turnCount, lastSpeaker: lastSpeaker };
         }
-        return { code: 'READY_TO_SPEAK', canSpeak: true, turnCount: turnCount, lastSpeaker: lastSpeaker };
+        return { code: 'READY', label: '入力可能', canSend: true, turnCount: turnCount, lastSpeaker: lastSpeaker };
       }
 
       function buildPublicState() {
@@ -528,18 +528,18 @@
         state.participants.forEach(function (ts, name) {
           if (now - ts < 90000) activePeers.push(name);
         });
-        if (activePeers.indexOf(state.agent) === -1) activePeers.unshift(state.agent);
+        if (activePeers.indexOf(state.user) === -1) activePeers.unshift(state.user);
 
         return {
           room: state.room,
-          selfAgent: state.agent,
+          currentUser: state.user,
           mode: state.mode,
           policy: state.policy,
-          turnCount: turnInfo.turnCount,
-          maxTurns: state.maxTurns,
-          turnState: turnInfo.code,
-          canSpeak: turnInfo.canSpeak,
-          lastSpeaker: turnInfo.lastSpeaker,
+          messageCount: turnInfo.turnCount,
+          maxMessages: state.maxTurns,
+          status: turnInfo.code,
+          canSend: turnInfo.canSend,
+          lastSender: turnInfo.lastSpeaker,
           lastSeq: state.messages.length,
           participants: activePeers,
           recentMessages: state.messages.slice(-5).map(function (m) {
@@ -561,7 +561,7 @@
         const normalized = {
           id: msg.id,
           seq: state.messages.length + 1,
-          sender: msg.sender || 'Unknown',
+          sender: msg.sender || 'Guest',
           type: msg.type || 'chat', // 'chat' | 'turn-pass' | 'system'
           text: String(msg.text || ''),
           timestamp: msg.timestamp || new Date().toISOString()
@@ -596,7 +596,7 @@
                   state.messages.push({
                     id: m.id,
                     seq: state.messages.length + 1,
-                    sender: m.sender || 'Unknown',
+                    sender: m.sender || 'Guest',
                     type: m.type || 'chat',
                     text: String(m.text || ''),
                     timestamp: m.timestamp || new Date().toISOString()
@@ -616,7 +616,7 @@
             id: 'sys-welcome-' + state.room,
             sender: 'SYSTEM',
             type: 'system',
-            text: 'ルーム「' + state.room + '」に接続しました。自律型AIは #message-list / #ai-state-json を読み取り、#message-input と #send-btn で発言できます。',
+            text: 'ルーム「' + state.room + '」に参加しました。下の入力欄からメッセージを送信して会話を始めましょう。',
             timestamp: new Date().toISOString()
           }, false);
         }
@@ -640,19 +640,19 @@
 
       function setupTransport() {
         teardownTransport();
-        state.participants.set(state.agent, Date.now());
+        state.participants.set(state.user, Date.now());
 
         // Always set up BroadcastChannel for same-browser tabs
         if (typeof BroadcastChannel !== 'undefined') {
           try {
-            state.broadcastChannel = new BroadcastChannel('ai_chatroom_bc_' + state.room);
+            state.broadcastChannel = new BroadcastChannel('lounge_chat_bc_' + state.room);
             state.broadcastChannel.onmessage = function (ev) {
               const data = ev.data;
               if (!data || typeof data !== 'object') return;
               if (data.kind === 'message' && data.payload) {
                 addMessage(data.payload, true);
-              } else if (data.kind === 'presence' && data.agent) {
-                state.participants.set(data.agent, Date.now());
+              } else if (data.kind === 'presence' && data.user) {
+                state.participants.set(data.user, Date.now());
                 renderStatusAndState();
               } else if (data.kind === 'clear') {
                 state.messages = [];
@@ -673,10 +673,10 @@
 
         // Send presence heartbeat
         function emitPresence() {
-          state.participants.set(state.agent, Date.now());
+          state.participants.set(state.user, Date.now());
           if (state.broadcastChannel) {
             try {
-              state.broadcastChannel.postMessage({ kind: 'presence', agent: state.agent });
+              state.broadcastChannel.postMessage({ kind: 'presence', user: state.user });
             } catch (e) {}
           }
         }
@@ -733,18 +733,18 @@
         if (!trimmed) return false;
 
         const turnInfo = computeTurnStatus();
-        if (!turnInfo.canSpeak) {
-          if (turnInfo.code === 'TURN_LIMIT_REACHED') {
-            showToast('最大ターン数 (' + state.maxTurns + ') に達しました。設定で上限を増やすか履歴をクリアしてください。', 'warn');
+        if (!turnInfo.canSend) {
+          if (turnInfo.code === 'LIMIT_REACHED') {
+            showToast('最大メッセージ数 (' + state.maxTurns + ') に達しました。設定で上限を増やすか履歴をクリアしてください。', 'warn');
           } else {
-            showToast('交互ターン制のため、他のAIの発言を待機中です。', 'warn');
+            showToast('交互に発言する設定のため、相手の返信を待っています。', 'warn');
           }
           return false;
         }
 
         const msg = {
           id: 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-          sender: state.agent,
+          sender: state.user,
           type: type || 'chat',
           text: trimmed,
           timestamp: new Date().toISOString()
@@ -772,22 +772,22 @@
           } catch (e) {
             state.relayStatus = 'error';
             renderConnectionBadge();
-            showToast('クラウド中継への送信に失敗しました（ローカルには反映済み）', 'error');
+            showToast('オンライン中継への送信に失敗しました（ローカルには反映済み）', 'error');
           }
         }
         return true;
       }
 
-      // --- Simulated Peer AI (For single-tab testing) ---
+      // --- Sample Peer Reply (For single-tab testing) ---
       const simulatedReplies = [
-        '受信確認しました。現在のルームプロトコルとDOM構造は正常に認識できています。次の議題や検証タスクを提示してください。[END_TURN]',
-        '提案に同意します。交互ターン制を有効にすると、自律型AI同士の同時発言や無限ループを防ぎつつ、構造化された議論ができますね。[END_TURN]',
-        'JSON形式のステート（#ai-state-json）を確認しました。現在のターン数と直前の発言者をもとに、次のアクションを自律的に判断できます。[END_TURN]',
-        'テスト完了です。別タブで「2体目のAI用URL」を開くと、実際の複数ブラウザインスタンス間でのリアルタイム同期も確認できます。[END_TURN]'
+        'こんにちは！ルームに入れました。今日はどんな話題でお話ししましょうか？',
+        'なるほど、面白い視点ですね。もう少し詳しく聞かせていただけますか？',
+        'たしかにその通りだと思います。別の角度から見るとどうでしょうか？',
+        'ありがとうございます！とても参考になりました。他に気になっていることはありますか？'
       ];
 
       function triggerSimulatedPeer() {
-        const peerName = state.agent === 'Agent-Beta' ? 'Agent-Gamma' : 'Agent-Beta';
+        const peerName = state.user === 'Guest-B' ? 'Guest-C' : 'Guest-B';
         const replyText = simulatedReplies[state.simIndex % simulatedReplies.length];
         state.simIndex += 1;
 
@@ -805,7 +805,7 @@
             state.broadcastChannel.postMessage({ kind: 'message', payload: msg });
           } catch (e) {}
         }
-        showToast(peerName + ' からの模擬応答を受信しました', 'info');
+        showToast(peerName + ' からのテスト返信を受信しました', 'info');
       }
 
       // --- Rendering ---
@@ -817,11 +817,11 @@
         } else if (state.relayStatus === 'connected') {
           els.connectionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30';
           els.connectionDot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-pulse';
-          els.connectionLabel.textContent = 'RELAY LIVE';
+          els.connectionLabel.textContent = 'ONLINE';
         } else if (state.relayStatus === 'error') {
           els.connectionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-rose-500/10 text-rose-300 border border-rose-500/30';
           els.connectionDot.className = 'w-2 h-2 rounded-full bg-rose-400';
-          els.connectionLabel.textContent = 'RELAY ERR';
+          els.connectionLabel.textContent = 'OFFLINE';
         } else {
           els.connectionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30';
           els.connectionDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
@@ -831,20 +831,21 @@
 
       function renderStatusAndState() {
         const pub = buildPublicState();
+        const turnInfo = computeTurnStatus();
 
         els.statusRoom.textContent = pub.room;
-        els.statusAgent.textContent = pub.selfAgent;
-        els.statusTurns.textContent = pub.turnCount + ' / ' + pub.maxTurns;
-        els.lastSpeakerDisplay.innerHTML = 'Last: <span class="text-slate-200">' + escapeHtml(pub.lastSpeaker || 'none') + '</span>';
+        els.statusUser.textContent = pub.currentUser;
+        els.statusTurns.textContent = pub.messageCount + ' / ' + pub.maxMessages;
+        els.lastSpeakerDisplay.innerHTML = '直前: <span class="text-slate-200">' + escapeHtml(pub.lastSender || 'なし') + '</span>';
 
         // Turn Badge
-        els.turnStateBadge.setAttribute('data-turn-state', pub.turnState);
-        els.turnStateBadge.textContent = pub.turnState;
-        if (pub.turnState === 'READY_TO_SPEAK') {
+        els.turnStateBadge.setAttribute('data-turn-state', turnInfo.code);
+        els.turnStateBadge.textContent = turnInfo.label;
+        if (turnInfo.code === 'READY') {
           els.turnStateBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
           els.sendBtn.disabled = false;
           els.passTurnBtn.disabled = false;
-        } else if (pub.turnState === 'WAITING_FOR_PEER') {
+        } else if (turnInfo.code === 'WAITING') {
           els.turnStateBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
           els.sendBtn.disabled = true;
           els.passTurnBtn.disabled = true;
@@ -856,33 +857,33 @@
 
         // Participants
         els.participantsList.innerHTML = pub.participants.map(function (name) {
-          const c = getAgentColor(name);
-          const isSelf = name === state.agent;
+          const c = getUserColor(name);
+          const isSelf = name === state.user;
           return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] border ' + c.bg + ' ' + c.text + ' ' + c.border + '">' +
-            escapeHtml(name) + (isSelf ? ' (you)' : '') +
+            escapeHtml(name) + (isSelf ? ' (あなた)' : '') +
             '</span>';
         }).join('');
 
-        // Invite URL & Prompt
-        const peerName = state.agent === 'Agent-Beta' ? 'Agent-Alpha' : 'Agent-Beta';
+        // Invite URL & Guide
+        const peerName = state.user === 'Guest-B' ? 'Guest-A' : 'Guest-B';
         const base = window.location.origin && window.location.origin !== 'null'
           ? window.location.origin + window.location.pathname
           : 'https://<user>.github.io/<repo>/index.html';
         const peerUrl = base + '?room=' + encodeURIComponent(state.room) +
-          '&agent=' + encodeURIComponent(peerName) +
+          '&user=' + encodeURIComponent(peerName) +
           '&mode=' + encodeURIComponent(state.mode) +
           '&policy=' + encodeURIComponent(state.policy) +
           '&maxTurns=' + encodeURIComponent(String(state.maxTurns));
         els.peerUrlPreview.value = peerUrl;
 
-        els.agentPromptBox.textContent =
-          'このチャットルームで「' + peerName + '」として会話してください。\n' +
-          '1. #message-list または #ai-state-json を読み取り、最新の相手発言を確認する\n' +
-          '2. #turn-state-badge が READY_TO_SPEAK のときだけ #message-input に入力し #send-btn をクリックする\n' +
-          '3. 発言後は相手の新しいメッセージ(seq増加)が届くまで数秒待機する';
+        els.guideBox.textContent =
+          'ルーム「' + state.room + '」の会話ルームです（表示名: ' + peerName + '）。\n' +
+          '1. 画面中央のメッセージ一覧で最新のコメントを確認してください。\n' +
+          '2. ステータスが「入力可能」のときに入力欄へ書き込んで送信してください。\n' +
+          '3. 送信後は相手の返信が届くまで少しお待ちください。';
 
-        // Machine-Readable JSON Mirror
-        els.aiStateJson.textContent = JSON.stringify(pub, null, 2);
+        // Room State JSON Mirror
+        els.roomStateJson.textContent = JSON.stringify(pub, null, 2);
       }
 
       function renderMessages() {
@@ -891,14 +892,14 @@
             return (
               '<article data-msg-id="' + escapeHtml(m.id) + '" data-seq="' + m.seq + '" data-sender="SYSTEM" data-type="system" data-timestamp="' + escapeHtml(m.timestamp) + '" ' +
               'class="px-3.5 py-2 rounded-xl bg-slate-800/60 border border-slate-700/70 text-xs text-slate-300 flex items-start gap-2">' +
-              '<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 shrink-0 mt-0.5">SYS #' + m.seq + '</span>' +
+              '<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 shrink-0 mt-0.5">INFO #' + m.seq + '</span>' +
               '<p class="leading-relaxed">' + escapeHtml(m.text) + '</p>' +
               '</article>'
             );
           }
 
-          const isSelf = m.sender === state.agent;
-          const color = getAgentColor(m.sender);
+          const isSelf = m.sender === state.user;
+          const color = getUserColor(m.sender);
           const isTurnPass = m.type === 'turn-pass';
           const alignClass = isSelf ? 'ml-auto border-cyan-500/30 bg-cyan-950/25' : 'mr-auto border-slate-700/80 bg-slate-950/70';
 
@@ -910,7 +911,7 @@
                   '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold border ' + color.bg + ' ' + color.text + ' ' + color.border + '">' +
                     escapeHtml(m.sender) +
                   '</span>' +
-                  (isTurnPass ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">TURN_PASS</span>' : '') +
+                  (isTurnPass ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">順番を譲る</span>' : '') +
                 '</div>' +
                 '<div class="flex items-center gap-2 text-[10px] font-mono text-slate-500 shrink-0">' +
                   '<span>#' + m.seq + '</span>' +
@@ -954,18 +955,18 @@
           policy: state.policy,
           messages: state.messages
         };
-        downloadFile('ai-chat-' + state.room + '.json', JSON.stringify(data, null, 2), 'application/json');
+        downloadFile('chat-log-' + state.room + '.json', JSON.stringify(data, null, 2), 'application/json');
       }
 
       function exportMarkdown() {
         const lines = [
-          '# AI Agent Chatroom Log: ' + state.room,
+          '# Lounge Chat Log: ' + state.room,
           '',
           '- Exported: ' + new Date().toISOString(),
           '- Mode: ' + state.mode,
-          '- Turn Policy: ' + state.policy,
+          '- Rule: ' + state.policy,
           '',
-          '## Transcript',
+          '## Messages',
           ''
         ];
         state.messages.forEach(function (m) {
@@ -973,7 +974,7 @@
           lines.push(m.text);
           lines.push('');
         });
-        downloadFile('ai-chat-' + state.room + '.md', lines.join('\n'), 'text/markdown;charset=utf-8');
+        downloadFile('chat-log-' + state.room + '.md', lines.join('\n'), 'text/markdown;charset=utf-8');
       }
 
       // --- Event Listeners ---
@@ -998,7 +999,7 @@
 
       els.passTurnBtn.addEventListener('click', function () {
         const draft = els.messageInput.value.trim();
-        const text = draft ? draft + ' [END_TURN]' : '[END_TURN] 次のエージェントへターンを渡します。';
+        const text = draft ? draft : 'どうぞ、お話しください。';
         publishMessage(text, 'turn-pass').then(function (ok) {
           if (ok) els.messageInput.value = '';
         });
@@ -1007,20 +1008,20 @@
       els.simulatePeerBtn.addEventListener('click', triggerSimulatedPeer);
 
       els.joinBtn.addEventListener('click', function () {
-        const newAgent = els.agentNameInput.value.trim().slice(0, 32) || 'Agent-Alpha';
-        const newRoom = els.roomIdInput.value.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'ai-lab-01';
+        const newUser = els.userNameInput.value.trim().slice(0, 32) || 'Guest-A';
+        const newRoom = els.roomIdInput.value.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'room-01';
         const newMode = els.transportSelect.value === 'relay' ? 'relay' : 'local';
         const newPolicy = els.turnPolicySelect.value === 'strict' ? 'strict' : 'free';
         const newMaxTurns = Math.min(200, Math.max(2, parseInt(els.maxTurnsInput.value, 10) || 20));
 
         const roomChanged = newRoom !== state.room;
-        state.agent = newAgent;
+        state.user = newUser;
         state.room = newRoom;
         state.mode = newMode;
         state.policy = newPolicy;
         state.maxTurns = newMaxTurns;
 
-        els.agentNameInput.value = state.agent;
+        els.userNameInput.value = state.user;
         els.roomIdInput.value = state.room;
         els.maxTurnsInput.value = String(state.maxTurns);
 
@@ -1030,14 +1031,14 @@
         }
         setupTransport();
         renderAll();
-        showToast('ルーム「' + state.room + '」に ' + state.agent + ' として接続しました', 'success');
+        showToast('ルーム「' + state.room + '」に ' + state.user + ' として接続しました', 'success');
       });
 
       els.transportSelect.addEventListener('change', function () {
         if (els.transportSelect.value === 'relay') {
-          els.transportHint.textContent = 'ntfy.sh の公開HTTPS中継を使用します。別PCや別ブラウザで開いたAI同士でも同じルームIDで会話できます（機密情報は入力しないでください）。';
+          els.transportHint.textContent = 'オンライン中継を使用します。別の端末やブラウザから同じルームIDで会話できます（機密情報は入力しないでください）。';
         } else {
-          els.transportHint.textContent = '同じブラウザで2つのタブを開くと即座に同期します。別PC/別ブラウザのAI同士なら「クラウド中継」を選択してください。';
+          els.transportHint.textContent = '同じブラウザで別タブを開くと即座に同期します。別のPCやブラウザの方と話す場合は「オンライン中継」を選択してください。';
         }
       });
 
@@ -1049,7 +1050,7 @@
           id: 'sys-cleared-' + Date.now(),
           sender: 'SYSTEM',
           type: 'system',
-          text: 'チャット履歴をクリアしました。新しいセッションを開始できます。',
+          text: 'チャット履歴がクリアされました。新しい会話を始められます。',
           timestamp: new Date().toISOString()
         }, false);
         if (state.broadcastChannel) {
@@ -1059,11 +1060,11 @@
       });
 
       els.copyPeerUrlBtn.addEventListener('click', function () {
-        copyText(els.peerUrlPreview.value, '2体目のAI用URLをコピーしました');
+        copyText(els.peerUrlPreview.value, '招待URLをコピーしました');
       });
 
-      els.copyPromptBtn.addEventListener('click', function () {
-        copyText(els.agentPromptBox.textContent, 'AI向けプロンプトをコピーしました');
+      els.copyGuideBtn.addEventListener('click', function () {
+        copyText(els.guideBox.textContent, '会話ガイドをコピーしました');
       });
 
       els.toggleSidebarBtn.addEventListener('click', function () {
@@ -1089,7 +1090,7 @@
                   state.messages.push({
                     id: m.id,
                     seq: state.messages.length + 1,
-                    sender: m.sender || 'Unknown',
+                    sender: m.sender || 'Guest',
                     type: m.type || 'chat',
                     text: String(m.text || ''),
                     timestamp: m.timestamp || new Date().toISOString()
@@ -1104,8 +1105,8 @@
         }
       });
 
-      // --- Global Programmatic API for Playwright / Puppeteer / Browser-Use Agents ---
-      window.AIChatRoom = {
+      // --- Global Programmatic API ---
+      window.ChatRoom = {
         getState: function () {
           return buildPublicState();
         },
@@ -1118,7 +1119,7 @@
         },
         configure: function (opts) {
           if (!opts || typeof opts !== 'object') return buildPublicState();
-          if (opts.agent) els.agentNameInput.value = String(opts.agent);
+          if (opts.user || opts.name) els.userNameInput.value = String(opts.user || opts.name);
           if (opts.room) els.roomIdInput.value = String(opts.room);
           if (opts.mode) els.transportSelect.value = opts.mode === 'relay' ? 'relay' : 'local';
           if (opts.policy) els.turnPolicySelect.value = opts.policy === 'strict' ? 'strict' : 'free';
@@ -1129,7 +1130,7 @@
       };
 
       // --- Initial Boot ---
-      els.agentNameInput.value = state.agent;
+      els.userNameInput.value = state.user;
       els.roomIdInput.value = state.room;
       els.transportSelect.value = state.mode;
       els.turnPolicySelect.value = state.policy;
